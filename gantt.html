@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.js"></script>
+  <link href="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.css" rel="stylesheet">
+  <style>
+    html, body { height: 100%; padding: 0; margin: 0; }
+    .zoom-controls { margin: 10px; }
+  </style>
+</head>
+<body>
+  <div class="zoom-controls">
+    <button onclick="gantt.ext.zoom.setLevel('days')">일 단위</button>
+    <button onclick="gantt.ext.zoom.setLevel('weeks')">주 단위</button>
+    <button onclick="gantt.ext.zoom.setLevel('months')">월 단위</button>
+  </div>
+  <div id="gantt_here" style="width:100%; height:600px;"></div>
+  <script>
+    gantt.config.date_format = "%Y-%m-%d %H:%i";
+    gantt.config.columns = [
+      {name:"text", label:"작업명", width:250, tree:true},
+      {name:"start_date", label:"시작일", align:"center"},
+      {name:"end_date", label:"종료일", align:"center"},
+      {name:"duration", label:"기간", align:"center"}
+    ];
+
+    // Zoom 레벨 정의
+    gantt.ext.zoom.init({
+      levels: [
+        {
+          name: "days",
+          scale_height: 50,
+          min_column_width: 40,
+          scales: [
+            { unit: "month", step: 1, format: "%F, %Y" },
+            { unit: "day", step: 1, format: "%d %D" }
+          ]
+        },
+        {
+          name: "weeks",
+          scale_height: 50,
+          min_column_width: 50,
+          scales: [
+            { unit: "month", step: 1, format: "%F, %Y" },
+            { unit: "week", step: 1, format: function(date){
+                // 프로젝트 시작일 기준 주 번호 1부터
+                const projectStart = new Date("2025-10-21 00:00");
+                const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+                const diff = date - projectStart;
+                const weekNum = Math.floor(diff / msPerWeek) + 1;
+                return "Week " + weekNum;
+              }
+            }
+          ]
+        },
+        {
+          name: "months",
+          scale_height: 50,
+          min_column_width: 80,
+          scales: [
+            { unit: "year", step: 1, format: "%Y" },
+            { unit: "month", step: 1, format: "%F" }
+          ]
+        }
+      ]
+    });
+    gantt.ext.zoom.setLevel("days"); // 기본값: 주 단위
+
+    gantt.init("gantt_here");
+
+    // serialize 결과 반영
+    const tasks = {
+      data: [
+        { id:1, text:"(중간고사 기간) 개발 환경 코드 구조 파악 ", start_date:"2025-10-21 00:00", end_date:"2025-10-31 00:00", color:"#6fa8dc", progress:0, duration:10, parent:0 },
+        { id:2, text:"MARL/IRL 개념 공부", start_date:"2025-10-31 00:00", end_date:"2025-11-10 00:00", color:"#b4a7d6", progress:0, duration:10, parent:0 },
+        { id:4, text:"MARL 베이스라인 1차 구현", start_date:"2025-11-10 00:00", end_date:"2025-11-17 00:00", color:"#ffd966", progress:0, duration:7, parent:0 },
+        { id:5, text:"에이전트쌍 대량 생성 및 리그 대전", start_date:"2025-11-17 00:00", end_date:"2025-12-01 00:00", color:"#e06666", progress:0, duration:14, parent:0 },
+        { id:6, text:"전문가 데이터 구축 및 IRL 1차 적용", start_date:"2025-11-24 00:00", end_date:"2025-12-01 00:00", color:"#f6b26b", progress:0, duration:7, parent:0 },
+        { id:7, text:"(기말고사 기간) IRL 정책 검증", start_date:"2025-12-01 00:00", end_date:"2025-12-12 00:00", color:"#a2c4c9", progress:0, duration:5, parent:0 },
+        { id:8, text:"(기말고사 기간)Self-Play 파인튜닝 및 최종 리그", start_date:"2025-12-06 00:00", end_date:"2025-12-17 00:00", color:"#76a5af", progress:0, duration:11, parent:0 },
+        { id:1761011710744, text:"최종 발표 준비", start_date:"2025-12-15 00:00", end_date:"2025-12-17 00:00", color:"#76a5af", progress:0, duration:2, parent:8 }
+      ],
+      links: [],
+      baselines: []
+    };
+    gantt.parse(tasks);
+  </script>
+</body>
+</html>
